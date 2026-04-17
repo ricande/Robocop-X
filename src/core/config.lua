@@ -23,6 +23,7 @@ M.input = {
 		pause = { "escape", "p" },
 		confirm = { "return", "space" },
 		debug_overlay = { "f3" },
+		editor_toggle = { "f1" },
 	},
 }
 
@@ -127,6 +128,12 @@ M.player = {
 
 M.hud = {
 	hpBarMax = 100,
+}
+
+M.editor = {
+	defaultSaveFile = "assets/maps/playtest.lua",
+	gridAlpha = 0.28,
+	toggleAction = "editor_toggle",
 }
 
 return M

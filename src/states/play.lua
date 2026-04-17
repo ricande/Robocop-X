@@ -1,16 +1,16 @@
 --[[
 	PlayState: orchestrates one play session only.
 	Simulation (update) and presentation (draw) are kept in separate methods intentionally.
+	Level content comes from LevelData (see levels/ + editor/map_serializer).
 ]]
 
-local constants = require("core.constants")
-local Player = require("entities.player")
 local Bullet = require("entities.bullet")
 local PhysicsSystem = require("systems.physics_system")
 local CombatSystem = require("systems.combat_system")
 local AnimationSystem = require("systems.animation_system")
-local EntityRegistry = require("entities.registry")
 local PauseState = require("states.pause")
+local LevelLoader = require("levels.level_loader")
+local EditorManager = require("editor.editor_manager")
 
 local Play = {}
 Play.__index = Play
@@ -18,49 +18,52 @@ Play.__index = Play
 function Play.new()
 	return setmetatable({
 		_bullets = {},
-		_robot = nil,
+		_robots = {},
+		levelData = nil,
+		_editorOpen = false,
+		_editorManager = nil,
 	}, Play)
 end
 
 function Play:enter(game)
 	local cfg = game.config
-	game.entities:clear()
 	self._bullets = {}
+	self._robots = {}
+	self._editorOpen = false
+	self._editorManager = EditorManager.new()
 
-	game.map:loadEmpty(cfg.play.levelWidthTiles, cfg.play.levelHeightTiles)
-	local tg = cfg.tiles.placeholder.groundQuadIndex
-	local tw = cfg.tiles.placeholder.wallQuadIndex
-	for x = 1, game.map.width do
-		game.map:setTile(x, game.map.height, tg)
-		game.map:setTile(x, game.map.height - 1, tg)
-	end
-	for y = 1, game.map.height do
-		game.map:setTile(1, y, tw)
-		game.map:setTile(game.map.width, y, tw)
-	end
-
-	local ts = constants.TILE_SIZE
-	local px = ts * cfg.play.playerStart.tileX
-	local py = ts * cfg.play.playerStart.tileY
-	game.player = Player.new({ x = px, y = py, config = cfg })
-	game.entities:add(game.player)
-
-	self._robot = EntityRegistry.spawn(game, "robot", {
-		x = ts * cfg.play.robotStart.tileX,
-		y = ts * cfg.play.robotStart.tileY,
-		config = cfg,
-	})
+	self.levelData = LevelLoader.loadOrDefault(game, cfg.editor.defaultSaveFile)
+	local res = LevelLoader.applyToGame(game, self.levelData)
+	self._robots = res.robots
 end
 
 function Play:exit(game)
-	self._robot = nil
+	self._robots = {}
 	self._bullets = {}
+	self.levelData = nil
+	self._editorManager = nil
 	game.player = nil
 	game.entities:clear()
 	game.map:loadEmpty(0, 0)
 end
 
 function Play:_updateSimulation(dt, game)
+	local cfg = game.config
+
+	if game.input:wasPressed(cfg.editor.toggleAction) then
+		self._editorOpen = not self._editorOpen
+		if not self._editorOpen then
+			local res = LevelLoader.applyToGame(game, self.levelData)
+			self._robots = res.robots
+			self._bullets = {}
+		end
+	end
+
+	if self._editorOpen then
+		self._editorManager:update(dt, game, self)
+		return false
+	end
+
 	if game.input:wasPressed("pause") then
 		game.states:push(PauseState.new())
 		return true
@@ -85,9 +88,11 @@ function Play:_updateSimulation(dt, game)
 	if game.player then
 		game.collision:resolveEntity(game.player, dt)
 	end
-	if self._robot then
-		game.collision:resolveEntity(self._robot, dt)
-	end
+	game.entities:each(function(e)
+		if e ~= game.player and not e.skipTileCollision then
+			game.collision:resolveEntity(e, dt)
+		end
+	end)
 
 	local bcfg = game.config.play.bullet
 	if game.player and game.input:wasPressed("fire") then
@@ -113,20 +118,30 @@ function Play:_updateSimulation(dt, game)
 		end
 	end
 
-	if self._robot then
-		CombatSystem.resolveBulletImpacts(self._bullets, { self._robot })
-		if self._robot.dead then
-			game.entities:remove(self._robot)
-			game.entities:flushPendingRemovals()
-			self._robot = nil
+	local targets = {}
+	for _, r in ipairs(self._robots) do
+		if not r.dead then
+			table.insert(targets, r)
 		end
 	end
+	if #targets > 0 then
+		CombatSystem.resolveBulletImpacts(self._bullets, targets)
+	end
+	for i = #self._robots, 1, -1 do
+		if self._robots[i].dead then
+			game.entities:remove(self._robots[i])
+			table.remove(self._robots, i)
+		end
+	end
+	game.entities:flushPendingRemovals()
 
 	if game.player then
 		AnimationSystem.update(game.player, dt)
 	end
-	if self._robot then
-		AnimationSystem.update(self._robot, dt)
+	for _, r in ipairs(self._robots) do
+		if not r.dead then
+			AnimationSystem.update(r, dt)
+		end
 	end
 
 	if game.player then
@@ -176,12 +191,29 @@ function Play:draw(game)
 	for _, b in ipairs(self._bullets) do
 		b:draw(game)
 	end
+	if self._editorOpen and self._editorManager then
+		self._editorManager:drawWorld(game, self)
+	end
 	game.camera:detach()
 
 	game.hud:draw(game)
+	if self._editorOpen and self._editorManager then
+		self._editorManager:drawUi(game, self)
+	end
 end
 
 function Play:keypressed(key, scancode, isrepeat, game)
+	if self._editorOpen and self._editorManager then
+		if self._editorManager:keypressed(key, game, self) then
+			return
+		end
+	end
+end
+
+function Play:mousepressed(x, y, button, game)
+	if self._editorOpen and self._editorManager then
+		self._editorManager:mousepressed(game, self, x, y, button)
+	end
 end
 
 function Play:resize(w, h, game)

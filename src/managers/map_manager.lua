@@ -46,6 +46,18 @@ function MapManager:setTile(tx, ty, id)
 	end
 end
 
+function MapManager:applyFromLevelData(levelData)
+	if not levelData or not levelData.tiles then
+		return
+	end
+	self:loadEmpty(levelData.width, levelData.height)
+	for y = 1, levelData.height do
+		for x = 1, levelData.width do
+			self.tiles[y][x] = levelData.tiles[y][x] or 0
+		end
+	end
+end
+
 function MapManager:draw()
 	if self.width == 0 then
 		return

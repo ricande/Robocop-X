@@ -36,6 +36,7 @@ love .
 - **Animation:** `src/animation/sheet_animator.lua` + `config.animation`; `systems/animation_system.lua` updates `entity.spriteAnimator`.
 - **Input:** `InputManager:endFrame()` must run **last** in `Game:update` so `wasPressed` matches the same frame as `love.keypressed`.
 - **Map:** `map_manager:loadTiledMap` is a **stub** for future Tiled/LDtk.
+- **Level editor:** `Play` holds `levelData`; **F1** toggles `EditorManager` (`src/editor/*`). Serialization: `editor/map_serializer.lua`. Apply to world: `levels/level_loader.lua`. See `docs/level_editor.md`.
 
 ## Where to change what
 

@@ -92,6 +92,12 @@ src/lib/           # Reserved for third-party libs (e.g. sti, bump)
 - Uses the free **Industrial Tileset** pack (Atomic Realm et al.). **Attribution:** [`assets/graphics/industrial/CREDITS.txt`](assets/graphics/industrial/CREDITS.txt) (copy of the original readme).
 - Runtime art lives under **`assets/graphics/industrial/`** (`tiles/main.png`, `tiles/parallax_mid.png`, `robot/walk.png`, `robot/jump.png`); paths are driven by `config.assets`.
 
+## Level editor (in-game)
+
+- Toggle with **F1** while playing (`config.editor.toggleAction` / `config.input.bindings.editor_toggle`).
+- Saves to **`config.editor.defaultSaveFile`** (default `assets/maps/playtest.lua`) with **F5**, reload file with **F9**.
+- See **[`docs/level_editor.md`](docs/level_editor.md)** for module layout and how to add tiles / object types.
+
 ## Next steps (ideas)
 
 - Wire **`map_manager:loadTiledMap`** to Tiled export + optional `sti`/`bump` under `src/lib/`.

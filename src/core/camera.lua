@@ -34,4 +34,14 @@ function Camera:detach()
 	love.graphics.pop()
 end
 
+function Camera:screenToWorld(sx, sy)
+	local ww, hh = love.graphics.getDimensions()
+	local cx = ww * 0.5
+	local cy = hh * 0.5
+	local s = self.scale
+	local wx = (sx - cx) / s + self.x
+	local wy = (sy - cy) / s + self.y
+	return wx, wy
+end
+
 return Camera

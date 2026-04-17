@@ -23,7 +23,7 @@ function Menu:draw(game)
 	love.graphics.clear(0.06, 0.07, 0.09, 1)
 	love.graphics.setColor(0.85, 0.88, 0.92, 1)
 	love.graphics.printf(
-		"ROBOCOP X\n\nPress Enter or Space to play\n\nArrows / WASD — move\nSpace / W — jump\nX — fire\nP / Esc — pause\nF3 — debug overlay",
+		"ROBOCOP X\n\nPress Enter or Space to play\n\nArrows / WASD — move\nSpace / W — jump\nX — fire\nP / Esc — pause\nF1 — level editor (in game)\nF3 — debug overlay",
 		0,
 		120,
 		love.graphics.getWidth(),

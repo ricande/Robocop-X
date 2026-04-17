@@ -77,4 +77,11 @@ function Game:resize(w, h)
 	end
 end
 
+function Game:mousepressed(x, y, button)
+	local s = self.states:current()
+	if s and s.mousepressed then
+		s:mousepressed(x, y, button, self)
+	end
+end
+
 return Game
