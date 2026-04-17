@@ -2,6 +2,8 @@
 
 Ett **2D action/plattformsspel** byggt i **Lua** med **[LÖVE2D](https://love2d.org/)** (här testat mot `love.conf` med `t.version = "11.4"`). Projektet använder ett **industriellt / sci-fi-tileset** (gratispaket) och en **modulär kodbas** med `require`, tydlig separation mellan `update` och `draw`, samt minimal global state utöver LÖVE självt.
 
+**För AI-assistenter / Cursor:** all projekt‑”minnes‑” och orienteringsinfo samlas i **[`AGENTS.md`](AGENTS.md)** (sökord, repo‑URL, filkartor, fallgropar) — uppdatera den filen när något viktigt ändras så nästa session slipper bygga hjulet på nytt.
+
 ## Repository
 
 - **GitHub:** [ricande/Robocop-X](https://github.com/ricande/Robocop-X)
@@ -94,50 +96,3 @@ src/lib/           # Reserverat för tredjepart (t.ex. sti, bump)
 - Koppla **`map_manager:loadTiledMap`** till Tiled-export + ev. `sti`/`bump` under `src/lib/`.
 - Lägg fiendetyper i **`entities/registry.lua`**.
 - Nya animationer: utöka **`config.animation`** + ev. fler bilder i `config.assets`.
-
----
-
-## Anteckningar för assistenten (nästa session)
-
-Använd denna sektion som **persistens** för vad som är viktigt att minnas; uppdatera den när arkitekturen ändras.
-
-### Repo och miljö
-
-- **Remote:** `https://github.com/ricande/Robocop-X` (publikt repo, standardgren `master`).
-- **Workspace-sökväg** innehåller parenteser: `Robocop X (Lua Love)`. I PowerShell använd **`-LiteralPath`** vid `Set-Location`, `Copy-Item`, etc., annars kan sökvägen misslyckas.
-- **Språk i repo**: modul-/filnamn och kodkommentarer är oftast **engelska**; användaren kan skriva på **svenska** i issues/chatt.
-- **LÖVE**: `conf.lua` anger `t.version = "11.4"` och `t.identity = "robocop_x"`.
-
-### Var man ändrar vad
-
-| Om du vill… | Börja här |
-|-------------|-----------|
-| Tangenter, nivåstorlek, spawn, parallax, debug-rader, asset-sökvägar, animation FPS/räknare | `src/core/config.lua` |
-| Gravitation, max fallhastighet, spelarhastighet, `TILE_SIZE` | `src/core/constants.lua` |
-| Ny fiende-typ utan att röra entity_manager | `src/entities/<typ>.lua` + registrera i `src/entities/registry.lua`, spawn från `states/play.lua` (eller framtida nivåladdare) |
-| Ny spritesheet-animation | `config.animation` + quad-lista i `config.assets.spriteGrids` + `animation/sheet_animator.lua` (lägg till lägen om det behövs) |
-| Tilemap senare | `map_manager:loadTiledMap` + ev. collision-lager; `config.tiles` kan utökas med GID→quad/collision |
-| LÖVE-callbacks | `main.lua` → `core/game.lua` |
-
-### Beteenden som lätt missas
-
-- **`Boot`-state** (`states/boot.lua`): i `enter` anropas direkt `switch` till **meny** — ingen asset preload i boot ännu; tung init sker i `Game:load` (`loadIndustrialPack`).
-- **`StateStack:draw`** ritar **alla** states på stacken (underliggande + paus).
-- **`Player` / `RobotEnemy` / `Bullet`** kräver **`opts.config`** — annars `error` med tydlig text.
-- **`AssetManager.new(config)`** — paths och grids kommer **enbart** från `config.assets`; ingen separat `asset_paths.lua` längre.
-- **`movement_system`**: friktion används inte för spelaren i nuvarande play-loop (spelaren sätter `vx` direkt från input); finns för framtida “props”.
-
-### Kodstil / preferenser (från användaren)
-
-- Följ användarens regler: **kör kommandon själv** där det är möjligt, **ingen plan-fil** editeras om de säger det, **markdown-länkar** med full URL/sökväg när det är relevant.
-- **Kodcitationer** i svar: formatet `` startLine:endLine:path `` med staket på egen rad.
-- Håll diffar **fokuserade**; undvik refaktor utanför uppdraget.
-
-### Snabb sanity-check
-
-```powershell
-Set-Location -LiteralPath "…\Robocop X (Lua Love)"
-love .
-```
-
-Om assets saknas: kontrollera att `assets/graphics/industrial/...` finns (zip kan ligga kvar bredvid; spelet använder **inte** zip-filen i runtime).

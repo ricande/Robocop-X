@@ -1,0 +1,15 @@
+---
+description: Robocop X (LÖVE2D) — read AGENTS.md for full project context
+alwaysApply: true
+---
+
+# Robocop X
+
+Before substantive edits to gameplay, assets, or architecture, read **`AGENTS.md`** at the repository root (discovery keywords, GitHub URL, file map, pitfalls).
+
+- **Tuning & paths:** `src/core/config.lua`
+- **Physics & `TILE_SIZE`:** `src/core/constants.lua`
+- **Entry:** `main.lua` → `src/core/game.lua`
+- **Repo:** https://github.com/ricande/Robocop-X
+
+PowerShell on Windows: use `-LiteralPath` when the folder name contains parentheses.
