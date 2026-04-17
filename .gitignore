@@ -1,0 +1,13 @@
+# LÖVE / Lua
+*.love
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.tmp
+*~
+
+# Lua tooling (if added later)
+.luacheckcache
