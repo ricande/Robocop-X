@@ -2,6 +2,16 @@
 
 Ett **2D action/plattformsspel** byggt i **Lua** med **[LÖVE2D](https://love2d.org/)** (här testat mot `love.conf` med `t.version = "11.4"`). Projektet använder ett **industriellt / sci-fi-tileset** (gratispaket) och en **modulär kodbas** med `require`, tydlig separation mellan `update` och `draw`, samt minimal global state utöver LÖVE självt.
 
+## Repository
+
+- **GitHub:** [ricande/Robocop-X](https://github.com/ricande/Robocop-X)
+
+```bash
+git clone https://github.com/ricande/Robocop-X.git
+cd Robocop-X
+love .
+```
+
 ## Köra spelet
 
 1. Installera [LÖVE](https://love2d.org/) (11.x rekommenderas utifrån `conf.lua`).
@@ -93,6 +103,7 @@ Använd denna sektion som **persistens** för vad som är viktigt att minnas; up
 
 ### Repo och miljö
 
+- **Remote:** `https://github.com/ricande/Robocop-X` (publikt repo, standardgren `master`).
 - **Workspace-sökväg** innehåller parenteser: `Robocop X (Lua Love)`. I PowerShell använd **`-LiteralPath`** vid `Set-Location`, `Copy-Item`, etc., annars kan sökvägen misslyckas.
 - **Språk i repo**: modul-/filnamn och kodkommentarer är oftast **engelska**; användaren kan skriva på **svenska** i issues/chatt.
 - **LÖVE**: `conf.lua` anger `t.version = "11.4"` och `t.identity = "robocop_x"`.
